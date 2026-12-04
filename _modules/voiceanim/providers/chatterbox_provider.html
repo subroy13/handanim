@@ -484,11 +484,12 @@
                     <span class="n">kwargs</span><span class="p">[</span><span class="s2">&quot;map_location&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="n">dev</span><span class="p">)</span>
                 <span class="k">return</span> <span class="n">orig_load</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
-            <span class="n">torch</span><span class="o">.</span><span class="n">load</span> <span class="o">=</span> <span class="n">_patched_load</span>  <span class="c1"># type: ignore[assignment]</span>
+            <span class="n">torch_mod</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="n">torch</span>
+            <span class="n">torch_mod</span><span class="o">.</span><span class="n">load</span> <span class="o">=</span> <span class="n">_patched_load</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_torch_model</span> <span class="o">=</span> <span class="n">ChatterboxTTS</span><span class="o">.</span><span class="n">from_pretrained</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="n">dev</span><span class="p">)</span>
             <span class="k">finally</span><span class="p">:</span>
-                <span class="n">torch</span><span class="o">.</span><span class="n">load</span> <span class="o">=</span> <span class="n">orig_load</span>  <span class="c1"># type: ignore[assignment]</span>
+                <span class="n">torch_mod</span><span class="o">.</span><span class="n">load</span> <span class="o">=</span> <span class="n">orig_load</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_torch_model</span>
         <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
