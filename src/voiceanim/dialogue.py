@@ -81,14 +81,16 @@ def synthesize_dialogue(
                     provider=default_provider,
                 )
             elif isinstance(cfg, dict):
+                raw_col = cfg.get("color")
+                raw_hl = cfg.get("highlight")
                 speaker_map[spk_name] = SpeakerProfile(
                     name=spk_name,
                     voice=str(cfg.get("voice", "af_heart")),
                     provider=str(cfg.get("provider", default_provider)),
                     speed=float(cfg.get("speed", 1.0)),
                     instruct=cfg.get("instruct"),
-                    color=tuple(cfg["color"]) if cfg.get("color") is not None else None,  # type: ignore[arg-type]
-                    highlight=tuple(cfg["highlight"]) if cfg.get("highlight") is not None else None,  # type: ignore[arg-type]
+                    color=(float(raw_col[0]), float(raw_col[1]), float(raw_col[2])) if raw_col is not None else None,
+                    highlight=(float(raw_hl[0]), float(raw_hl[1]), float(raw_hl[2])) if raw_hl is not None else None,
                 )
 
     normalized_turns: list[DialogueTurn] = []

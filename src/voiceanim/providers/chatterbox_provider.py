@@ -197,11 +197,12 @@ class ChatterboxProvider(BaseVoiceProvider):
                     kwargs["map_location"] = torch.device(dev)
                 return orig_load(*args, **kwargs)
 
-            torch.load = _patched_load  # type: ignore[assignment]
+            torch_mod: Any = torch
+            torch_mod.load = _patched_load
             try:
                 self._torch_model = ChatterboxTTS.from_pretrained(device=dev)
             finally:
-                torch.load = orig_load  # type: ignore[assignment]
+                torch_mod.load = orig_load
             return self._torch_model
         except ImportError:
             return None

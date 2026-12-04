@@ -162,7 +162,7 @@ def test_colored_eraser_draws_visible_stroke_mid_erase_and_clears_after():
         ctx.set_source_rgb(*scene.background_color)
         ctx.paint()
         scene._render_opsset_on_context(ctx, ops_list[frame_idx], frame_idx / scene.fps)
-        return cairo_surface_to_numpy(surface)
+        return np.asarray(cairo_surface_to_numpy(surface))
 
     # Mid-erase (frame 15 -> t=1.5s): red eraser stroke must leave visible red pixels
     mid_frame = _render_frame_np(15)

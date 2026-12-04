@@ -618,7 +618,7 @@ finally:
             voice = args.get("voice")
             speed = float(args.get("speed", 1.0))
             instruct = args.get("instruct")
-            output_path: str = args.get("output_path", ".")
+            output_path = str(args.get("output_path", "."))
 
             clip = VoiceEngine.synthesize(
                 text=text,
@@ -686,7 +686,7 @@ finally:
                 return [{"type": "text", "text": "Error: voiceanim package is not available."}]
             video_path = args.get("video_path")
             audio_path = args.get("audio_path")
-            output_path : str = args.get("output_path", ".")
+            output_path = str(args.get("output_path", "."))
             audio_offset = float(args.get("audio_offset", 0.0))
             shortest = bool(args.get("shortest", False))
 

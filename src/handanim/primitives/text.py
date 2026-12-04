@@ -459,7 +459,7 @@ class Text(Drawable):
             svg_font = _load_svg_font(loc)
             k = svg_font.kerning.get((prev_char, char), 0.0)
             if k != 0.0:
-                return k * (self.scale_factor * self.font_size / svg_font.units_per_em)
+                return float(k * (self.scale_factor * self.font_size / svg_font.units_per_em))
         return 0.0
 
     def get_glyph_space(self) -> tuple[float, float]:

@@ -30,7 +30,7 @@ _SKETCH_SMOOTH = SketchStyle(roughness=0, disable_multi_stroke=True)
 _SKETCH_ROUGH = SketchStyle(roughness=2, disable_multi_stroke=False)
 
 
-def _ellipse(roughness=0.0, disable_multi=True, fill_style=None):
+def _ellipse(roughness=0.0, disable_multi=True, fill_style=None) -> Ellipse:
     return Ellipse(
         center=(300, 250),
         width=200,

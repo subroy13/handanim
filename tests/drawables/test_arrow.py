@@ -12,6 +12,7 @@ Structure
 """
 
 import io
+from typing import Any
 
 import numpy as np
 import pytest
@@ -26,7 +27,7 @@ from handanim.primitives.arrow import Arrow, CurvedArrow
 # Helpers
 # ---------------------------------------------------------------------------
 
-_STYLE = dict(
+_STYLE: dict[str, Any] = dict(
     stroke_style=StrokeStyle(color=(0, 0, 0), width=2),
     sketch_style=SketchStyle(roughness=0, bowing=0, disable_multi_stroke=True),
 )

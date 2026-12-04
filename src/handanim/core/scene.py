@@ -332,8 +332,9 @@ class Scene:
             self.drawable_cache.background_color = self.background_color
             if hasattr(drawable, "objects_to_erase"):
                 drawable.drawable_cache = self.drawable_cache  # type: ignore[attr-defined]
-            if hasattr(event, "rig") and event.rig is None:
-                event.rig = drawable  # type: ignore[attr-defined]
+            if hasattr(event, "rig") and getattr(event, "rig", None) is None:
+                event_any: Any = event
+                event_any.rig = drawable
                 event.data["rig"] = drawable
             self.drawable_cache.set_drawable_opsset(drawable)
             self.drawable_cache.drawables[drawable.id] = drawable
@@ -985,7 +986,7 @@ class Scene:
 
         # start calculating with a progress bar
         frame_count = int(np.round(max_length * self.fps))
-        for t in tqdm(range(0, frame_count + 1), desc="Calculating animation frames..."):
+        for t in tqdm(range(0, frame_count + 1), desc="Calculating animation frames...", unit="frame"):
             scene_opsset_list.append(self._compute_frame_opsset(t, drawable_events_mapping))
         return scene_opsset_list
 
@@ -1364,7 +1365,7 @@ class Scene:
 
         norm_sz = safe_zone.lower().strip() if isinstance(safe_zone, str) else None
 
-        for idx, t in enumerate(times):
+        for idx, t in enumerate(tqdm(times, desc="Rendering contact sheet...", unit="frame")):
             r = idx // cols
             c = idx % cols
             ox = pad + c * (cell_w + pad)
@@ -2094,12 +2095,13 @@ class Scene:
             tqdm_desc = "Rendering GIF..."
             write_obj = imageio.get_writer(target_video_path, mode="I", duration=max_length)
             with write_obj as writer:
-                for i, frame_ops in enumerate(tqdm(opsset_list, desc=tqdm_desc)):
+                for i, frame_ops in enumerate(tqdm(opsset_list, desc=tqdm_desc, unit="frame")):
                     frame_np = self.render_frame(i / self.fps, opsset=frame_ops)
                     writer.append_data(frame_np)  # type: ignore[attr-defined]
         elif n_workers > 1 and len(opsset_list) >= n_workers:
             import subprocess
             import tempfile
+            import threading
             from concurrent.futures import ThreadPoolExecutor
 
             import imageio_ffmpeg
@@ -2109,8 +2111,9 @@ class Scene:
             bounds = [round(n_frames * k / n_workers) for k in range(n_workers + 1)]
             tmp_dir = tempfile.mkdtemp(prefix="handanim_parts_")
             parts = [os.path.join(tmp_dir, f"part_{k}.mp4") for k in range(n_workers)]
+            progress_lock = threading.Lock()
 
-            def _encode_chunk(i0: int, i1: int, part_out: str) -> None:
+            def _encode_chunk(i0: int, i1: int, part_out: str, pbar: tqdm) -> None:
                 cmd = [
                     ffmpeg_exe,
                     "-y",
@@ -2141,15 +2144,20 @@ class Scene:
                 for idx in range(i0, i1):
                     frame_arr = self.render_frame(idx / self.fps, opsset=opsset_list[idx])
                     proc.stdin.write(frame_arr[:, :, :3].tobytes())
+                    with progress_lock:
+                        pbar.update(1)
                 proc.stdin.close()
                 rc = proc.wait()
                 if rc != 0:
                     raise RuntimeError(f"FFmpeg worker chunk encoding failed with exit code {rc}")
 
             try:
-                with ThreadPoolExecutor(max_workers=n_workers) as pool:
+                with (
+                    tqdm(total=n_frames, desc=f"Rendering video ({n_workers} workers)...", unit="frame") as pbar,
+                    ThreadPoolExecutor(max_workers=n_workers) as pool,
+                ):
                     futures = [
-                        pool.submit(_encode_chunk, bounds[k], bounds[k + 1], parts[k])
+                        pool.submit(_encode_chunk, bounds[k], bounds[k + 1], parts[k], pbar)
                         for k in range(n_workers)
                     ]
                     for fut in futures:
@@ -2202,7 +2210,7 @@ class Scene:
                 writer_kwargs["output_params"] = output_params
             write_obj = imageio.get_writer(target_video_path, **writer_kwargs)
             with write_obj as writer:
-                for i, frame_ops in enumerate(tqdm(opsset_list, desc=tqdm_desc)):
+                for i, frame_ops in enumerate(tqdm(opsset_list, desc=tqdm_desc, unit="frame")):
                     frame_np = self.render_frame(i / self.fps, opsset=frame_ops)
                     writer.append_data(frame_np)  # type: ignore[attr-defined]
 

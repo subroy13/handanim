@@ -230,8 +230,12 @@ def _replace_accents(expr: str) -> str:
     }
     for cmd, spoken_suffix in accent_map.items():
         pat = re.compile(rf"\\{cmd}\s*\{{([^{{}}]+)\}}")
+
+        def _accent_repl(m: re.Match[str], suf: str = spoken_suffix) -> str:
+            return f" {_convert_math_expr(m.group(1)).strip()} {suf} "
+
         while pat.search(expr):
-            expr = pat.sub(lambda m, suf=spoken_suffix: f" {_convert_math_expr(m.group(1)).strip()} {suf} ", expr)
+            expr = pat.sub(_accent_repl, expr)
     return expr
 
 
@@ -266,19 +270,27 @@ def _replace_big_operators(expr: str) -> str:
         pat_sub_sup = re.compile(
             rf"\\{cmd}\s*_(?:\{{([^{{}}]+)\}}|([A-Za-z0-9]))\s*\^(?:\{{([^{{}}]+)\}}|([A-Za-z0-9\\]+))"
         )
-        expr = pat_sub_sup.sub(
-            lambda m, n=name, lp=low_prep, hp=high_prep, tr=trail: (
+
+        def _sub_sup_repl(
+            m: re.Match[str],
+            n: str = name,
+            lp: str = low_prep,
+            hp: str = high_prep,
+            tr: str = trail,
+        ) -> str:
+            return (
                 f" the {n} {lp} {_convert_math_expr(m.group(1) or m.group(2)).strip()} "
                 f"{hp} {_convert_math_expr(m.group(3) or m.group(4)).strip()} {tr} "
-            ),
-            expr,
-        )
+            )
+
+        expr = pat_sub_sup.sub(_sub_sup_repl, expr)
         # Only _
         pat_sub = re.compile(rf"\\{cmd}\s*_(?:\{{([^{{}}]+)\}}|([A-Za-z0-9]))")
-        expr = pat_sub.sub(
-            lambda m, n=name, tr=trail: f" the {n} over {_convert_math_expr(m.group(1) or m.group(2)).strip()} {tr} ",
-            expr,
-        )
+
+        def _sub_repl(m: re.Match[str], n: str = name, tr: str = trail) -> str:
+            return f" the {n} over {_convert_math_expr(m.group(1) or m.group(2)).strip()} {tr} "
+
+        expr = pat_sub.sub(_sub_repl, expr)
         # Bare operator
         pat_bare = re.compile(rf"\\{cmd}\b")
         expr = pat_bare.sub(f" the {name} {trail} ", expr)

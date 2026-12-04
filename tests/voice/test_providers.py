@@ -137,7 +137,7 @@ def test_kokoro_voice_blending_and_mocked_engine(monkeypatch, tmp_path):
     captured_calls: list[dict] = []
 
     class DummyKokoroEngine:
-        voices = {v: np.ones((510, 1, 256), dtype=np.float32) for v in KOKORO_ALL_VOICES}
+        voices: dict[str, np.ndarray] = {v: np.ones((510, 1, 256), dtype=np.float32) for v in KOKORO_ALL_VOICES}
         voices["am_puck"] = style_puck
         voices["bm_fable"] = style_fable
 

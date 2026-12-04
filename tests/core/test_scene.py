@@ -567,13 +567,16 @@ class TestRenderSnapshot:
         assert arr.dtype.name == "uint8"
         assert out_png.exists() and out_png.stat().st_size > 0
 
-    def test_render_with_crf_preset_and_multi_workers(self, tmp_path):
+    def test_render_with_crf_preset_and_multi_workers(self, tmp_path, capsys):
         s = Scene(width=320, height=240, fps=10)
         s.add(make_sketch(start=0.0, duration=0.6), make_line())
         out_mp4 = str(tmp_path / "multi_worker.mp4")
         s.render(out_mp4, max_length=0.6, crf=18, preset="ultrafast", tune="animation", workers=2)
         assert os.path.exists(out_mp4)
         assert os.path.getsize(out_mp4) > 0
+        err = capsys.readouterr().err
+        assert "Rendering video (2 workers)..." in err
+        assert "7/7" in err
 
 
 # ---------------------------------------------------------------------------

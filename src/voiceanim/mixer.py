@@ -94,7 +94,7 @@ def measure_integrated_lufs(audio: np.ndarray, sample_rate: int = DEFAULT_SR) ->
         return -float("inf")
 
     try:
-        import pyloudnorm as pyln  # type: ignore[import-not-found]
+        import pyloudnorm as pyln
 
         meter = pyln.Meter(sample_rate)
         return float(meter.integrated_loudness(arr))

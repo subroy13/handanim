@@ -358,20 +358,23 @@ class ZonosProvider(BaseVoiceProvider):
             if self._torch_model is None:
                 repo = "Zyphra/ZONOS3-Mini" if self.model_id.startswith("mlx-community/") else self.model_id
                 self._torch_model = Zonos.from_pretrained(repo, device=dev)
+            model: Any = self._torch_model
+            if model is None:
+                return None
 
             speaker = None
             if ref_audio:
                 wav, ref_sr = torchaudio.load(ref_audio)
-                speaker = self._torch_model.make_speaker_embedding(wav, ref_sr)
+                speaker = model.make_speaker_embedding(wav, ref_sr)
 
             cond_kwargs: dict[str, Any] = {"text": text, "language": language}
             if speaker is not None:
                 cond_kwargs["speaker"] = speaker
             cond = make_cond_dict(**cond_kwargs)
-            conditioning = self._torch_model.prepare_conditioning(cond)
-            codes = self._torch_model.generate(conditioning)
-            audio = self._torch_model.autoencoder.decode(codes)[0].detach().cpu().numpy().ravel().astype(np.float32)
-            sr = int(self._torch_model.autoencoder.sampling_rate)
+            conditioning = model.prepare_conditioning(cond)
+            codes = model.generate(conditioning)
+            audio = model.autoencoder.decode(codes)[0].detach().cpu().numpy().ravel().astype(np.float32)
+            sr = int(model.autoencoder.sampling_rate)
             return audio, sr
         except ImportError:
             pass
@@ -385,11 +388,14 @@ class ZonosProvider(BaseVoiceProvider):
             if self._torch_model is None:
                 hf_repo = "Zyphra/ZONOS3-Mini-hf"
                 self._torch_model = AutoModel.from_pretrained(hf_repo, trust_remote_code=True).to(dev)
-            out = self._torch_model.generate(text)
+            hf_model: Any = self._torch_model
+            if hf_model is None:
+                return None
+            out = hf_model.generate(text)
             if hasattr(out, "detach"):
                 out = out.detach().cpu().numpy()
             samples = np.asarray(out, dtype=np.float32).ravel()
-            sr = int(getattr(self._torch_model, "sampling_rate", 44100))
+            sr = int(getattr(hf_model, "sampling_rate", 44100))
             return samples, sr
         except ImportError:
             return None

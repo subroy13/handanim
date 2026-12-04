@@ -29,7 +29,7 @@ class Arrow(Drawable):
         self.arrow_head_size = arrow_head_size
         self.arrow_head_angle = arrow_head_angle
 
-    def draw(self):
+    def draw(self) -> OpsSet:
         # we will draw the arrow from (0, 0) and without rotation,
         # after drawing, we will do the rotation and translation
         opsset = OpsSet(initial_set=[])

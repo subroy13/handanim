@@ -26,11 +26,11 @@ SSIM_THRESHOLD = 0.98
 
 
 def _png_bytes_to_array(png_bytes: bytes) -> np.ndarray:
-    return skio.imread(io.BytesIO(png_bytes))
+    return np.asarray(skio.imread(io.BytesIO(png_bytes)))
 
 
 def _ssim(a: bytes, b: bytes) -> float:
-    return ssim(_png_bytes_to_array(a), _png_bytes_to_array(b), channel_axis=-1)
+    return float(ssim(_png_bytes_to_array(a), _png_bytes_to_array(b), channel_axis=-1))
 
 
 def _line_opsset() -> OpsSet:

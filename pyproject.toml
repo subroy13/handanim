@@ -119,6 +119,39 @@ warn_return_any = true
 warn_unused_ignores = true
 strict_optional = false
 
+[tool.pyrefly]
+search-path = ["src"]
+python-interpreter-path = ".venv/bin/python"
+ignore-missing-imports = [
+    "chatterbox",
+    "chatterbox.*",
+    "edge_tts",
+    "edge_tts.*",
+    "faster_whisper",
+    "faster_whisper.*",
+    "gradio",
+    "gradio.*",
+    "mlx",
+    "mlx.*",
+    "mlx_audio",
+    "mlx_audio.*",
+    "mlx_whisper",
+    "mlx_whisper.*",
+    "pyloudnorm",
+    "qwen_tts",
+    "qwen_tts.*",
+    "spaces",
+    "spaces.*",
+    "stable_whisper",
+    "stable_whisper.*",
+    "torch",
+    "torch.*",
+    "torchaudio",
+    "torchaudio.*",
+    "zonos",
+    "zonos.*",
+]
+
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
